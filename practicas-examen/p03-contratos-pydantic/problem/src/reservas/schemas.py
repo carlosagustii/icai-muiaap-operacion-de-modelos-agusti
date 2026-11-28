@@ -15,16 +15,33 @@ class ReservaEntrada(BaseModel):
     # TODO 1: rechazar campos que no existan en el contrato. Investiga
     #   model_config = ConfigDict(...) y la opcion `extra`.
     #   Comprobacion: test_schemas.py::test_campo_inventado_se_rechaza
+    model_config = ConfigDict(extra = None)
+
 
     # TODO 2: los 8 campos con su tipo y sus rangos usando Field(ge=, gt=, le=).
     #   `canal` solo admite "web", "agencia" o "telefono": usa Literal.
     #   Los nombres deben coincidir con VARIABLES (data/features.py).
     #   Comprobacion: test_schemas.py::test_valores_fuera_de_rango y test_los_limites_son_validos
+    antelacion_dias: int = Field(ge=0, le=365)
+    noches: int = Field(ge=1, le=30)
+    adultos: int = Field(ge=1, le=4)
+    ninos: int = Field(ge=0, le=4)
+    precio_noche: float = Field(gt=0, le=1000)
+    canal: Literal["web", "agencia", "telefono"]
+    cancelaciones_previas: int = Field(ge=0, le=10)
+    peticiones_especiales: int = Field(ge=0, le=5)
 
+    
     # TODO 3: field_validator sobre `canal` en modo "before" (junto con
     #   @classmethod) que quite espacios y pase a minusculas si el valor es un
     #   str. Tiene que ejecutarse ANTES de comprobar el Literal: por eso "before".
     #   Comprobacion: test_schemas.py::test_canal_se_normaliza
+    @field_validator("canal", mode=  "before")
+    @classmethod
+    def normalizar(cls, valor):
+        if isinstance(valor, str):
+            return valor.strip().lower()
+        return valor
 
     # TODO 4: model_validator en modo "after" que lance ValueError si
     #   adultos + ninos > MAX_HUESPEDES. El mensaje debe incluir
