@@ -15,7 +15,7 @@ class ReservaEntrada(BaseModel):
     # TODO 1: rechazar campos que no existan en el contrato. Investiga
     #   model_config = ConfigDict(...) y la opcion `extra`.
     #   Comprobacion: test_schemas.py::test_campo_inventado_se_rechaza
-    model_config = ConfigDict(extra = None)
+    model_config = ConfigDict(extra = "forbid")
 
 
     # TODO 2: los 8 campos con su tipo y sus rangos usando Field(ge=, gt=, le=).
@@ -48,7 +48,11 @@ class ReservaEntrada(BaseModel):
     #   "6 huespedes" (usa la constante). Devuelve self si todo va bien.
     #   Es una regla ENTRE campos: un field_validator no ve los demas campos.
     #   Comprobacion: test_schemas.py::test_capacidad_*
-    pass
+    @model_validator(mode=  "after")
+    def comprobar(self):
+        if (self.adultos + self.ninos) > MAX_HUESPEDES:
+            raise ValueError(F"hay demasiados huespedes, maximo {MAX_HUESPEDES} huespedes")
+        return self
 
 
 class PrediccionSalida(BaseModel):
@@ -58,4 +62,5 @@ class PrediccionSalida(BaseModel):
     #   ("bajo", "medio" o "alto"). Validar la salida protege a quien consume
     #   el modelo de un bug nuestro (por ejemplo, devolver 1.3 o "regular").
     #   Comprobacion: test_schemas.py::test_salida_*
-    pass
+    probabilidad_cancelacion: float = Field(ge=0, le=1)
+    riesgo: Literal["bajo", "medio", "alto"]
