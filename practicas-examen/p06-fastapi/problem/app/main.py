@@ -17,5 +17,5 @@ app = FastAPI(
 #   app.include_router). Sin esto las rutas existen en su fichero pero la API
 #   no las expone: responderian 404.
 #   Comprobacion: tests/test_api.py::test_health (junto con el TODO 2)
-app.include_router(health)
-app.include_router(predict)
+app.include_router(health.router)
+app.include_router(predict.router)
