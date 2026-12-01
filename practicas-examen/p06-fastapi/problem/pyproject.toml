@@ -5,11 +5,14 @@ description = "Modelo de riesgo de cancelacion de reservas de hotel"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
     "joblib",
     "pandas",
     "pydantic",
     "scikit-learn",
     "streamlit",
+    "uvicorn>=0.54.0",
 ]
 
 [project.scripts]
