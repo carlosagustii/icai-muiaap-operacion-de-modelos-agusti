@@ -47,7 +47,13 @@ def traducir_errores(error: ValidationError) -> list[str]:
     #   - Pydantic antepone "Value error, " a los ValueError de tus
     #     validadores: quitalo (investiga str.removeprefix).
     #   Comprobacion: tests/test_gateway.py::test_traducir_*
-    raise NotImplementedError("TODO 1: traducir_errores")
+    mensajes = []
+    for info in error.errors():
+        etiqueta = ETIQUETAS[info['loc'][0]] if info["loc"] else "Reserva"
+        err = info["msg"].removeprefix("Value error, ")
+        mensajes.append(f"{etiqueta}: {err}") 
+    return mensajes
+
 
 
 def consultar_modelo(valores: dict) -> Respuesta:
@@ -55,10 +61,18 @@ def consultar_modelo(valores: dict) -> Respuesta:
     # TODO 2:
     #   1) construye ReservaEntrada con los valores; si no son validos, devuelve
     #      Respuesta(ok=False, errores=traducir_errores(...)) SIN llamar al modelo;
+    try:
+        reserva = ReservaEntrada(**valores)  #RECORDAR PONER ESTO AL PASAR UN DICT A UN BASEMODEL
+    except ValidationError as err:
+        return Respuesta(ok = False, errores = traducir_errores(err))
     #   2) llama a predecir(); si el modelo no esta disponible
     #      (FileNotFoundError, ArtefactoIncompatible o ValidationError del
     #      manifiesto) devuelve MENSAJE_MODELO_NO_DISPONIBLE. Nunca muestres al
     #      usuario el texto de la excepcion: puede contener rutas internas;
+    try:
+        predict = predecir(reserva)
+    except (FileNotFoundError, ArtefactoIncompatible, ValidationError):
+        return Respuesta(ok = False, errores = [MENSAJE_MODELO_NO_DISPONIBLE])
     #   3) si todo va bien, Respuesta(ok=True, prediccion=...).
     #   Comprobacion: tests/test_gateway.py::test_consulta_* y test_modelo_no_disponible_*
-    raise NotImplementedError("TODO 2: consultar_modelo")
+    return Respuesta(ok = True, prediccion=predict)
