@@ -11,3 +11,8 @@ wheels/
 
 # Caches
 .pytest_cache/
+
+models/
+
+.env
+

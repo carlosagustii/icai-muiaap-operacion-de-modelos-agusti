@@ -54,7 +54,11 @@ def traducir_errores(detalle: list[dict]) -> list[str]:
 def crear_cliente() -> httpx.Client:
     """Cliente con URL base, cabecera X-API-Key y timeout."""
     # TODO C4a
-    raise NotImplementedError("TODO C4a: crear_cliente")
+    return httpx.Client(
+        base_url=API_URL,
+        headers={"X-API-Key":API_KEY},
+        timeout=TIMEOUT_SEGUNDOS
+    )
 
 
 def consultar(valores: dict, cliente: httpx.Client | None = None) -> Respuesta:
@@ -64,4 +68,4 @@ def consultar(valores: dict, cliente: httpx.Client | None = None) -> Respuesta:
     #     200 -> prediccion | 422 -> traducir_errores | 401 | 503 |
     #     API que no responde | cualquier otra cosa
     #   con los mensajes definidos arriba.
-    raise NotImplementedError("TODO C4b: consultar")
+   
