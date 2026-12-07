@@ -14,10 +14,8 @@ def verificar_api_key(x_api_key: Annotated[str | None, Header()] = None) -> None
     # TODO C2: 401 con detail=MENSAJE_NO_AUTORIZADO en los tres casos.
     #   Compara de forma segura.
     key = obtener_api_key()
-    if (
-        key is None 
+    if (key is None 
         or x_api_key is None 
-        or secrets.compare_digest(key, x_api_key)
-        ):
+        or secrets.compare_digest(key, x_api_key)):
         raise HTTPException(status_code=401, detail= MENSAJE_NO_AUTORIZADO)
     return None

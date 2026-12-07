@@ -54,12 +54,9 @@ def traducir_errores(detalle: list[dict]) -> list[str]:
 def crear_cliente() -> httpx.Client:
     """Cliente con URL base, cabecera X-API-Key y timeout."""
     # TODO C4a
-    return httpx.Client(
-        base_url=API_URL,
-        headers={"X-API-Key":API_KEY},
-        timeout=TIMEOUT_SEGUNDOS
-    )
-
+    return httpx.Client(base_url=API_URL, 
+                        headers={"X-API-Key": API_KEY}, 
+                        timeout=TIMEOUT_SEGUNDOS) 
 
 def consultar(valores: dict, cliente: httpx.Client | None = None) -> Respuesta:
     """POST /predict y traduccion del resultado a una Respuesta."""
@@ -68,4 +65,12 @@ def consultar(valores: dict, cliente: httpx.Client | None = None) -> Respuesta:
     #     200 -> prediccion | 422 -> traducir_errores | 401 | 503 |
     #     API que no responde | cualquier otra cosa
     #   con los mensajes definidos arriba.
+    if not cliente:
+        cliente = httpx.Client(base_url=API_URL, 
+                               headers={"X-API-Key": API_KEY}, 
+                               timeout=TIMEOUT_SEGUNDOS)
+    response = httpx.post("/predict",json=valores.json)
+    if response.status_code == 200:
+        return Respuesta(ok=True, prediccion=PrediccionSalida.model_validate(response.json()))
+    
    
