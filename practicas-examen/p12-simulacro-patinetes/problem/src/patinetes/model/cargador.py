@@ -24,7 +24,7 @@ class ModeloCargado:
     version: str
     medias: dict[str, float]
 
-
+@lru_cache(maxsize=1)
 def cargar_modelo(ruta: Path = RUTA_MODELO) -> ModeloCargado:
     """Carga el payload una sola vez y comprueba que es compatible."""
     # TODO B2:
@@ -33,4 +33,14 @@ def cargar_modelo(ruta: Path = RUTA_MODELO) -> ModeloCargado:
     #   - si el payload no es un dict con CLAVES_PAYLOAD, o sus variables no son
     #     exactamente VARIABLES: ModeloIncompatible;
     #   - devuelve ModeloCargado(modelo=..., version=..., medias=...).
-    raise NotImplementedError("TODO B2: cargar_modelo")
+    try:
+        model = joblib.load(ruta)
+    except FileNotFoundError:
+        raise FileNotFoundError("generar el modelo con uv run entrenar")
+    
+    if not isinstance(model, dict) or model.keys() != CLAVES_PAYLOAD or model["variables"] != VARIABLES:
+        raise ModeloIncompatible
+    
+    else:
+        return ModeloCargado(modelo= model["modelo"], version= model["version"], medias= model["medias"])
+    

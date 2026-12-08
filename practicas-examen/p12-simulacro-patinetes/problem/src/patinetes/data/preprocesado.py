@@ -37,15 +37,12 @@ def preparar(datos, medias: dict[str, float]) -> pd.DataFrame:
     #   - zona vacia -> ZONA_DESCONOCIDA;
     #   - no modifiques el DataFrame que te pasen.
     df = a_dataframe(datos)
-    claves = list(df.keys())
-    faltan = []
-    for i in list(df.keys()):
-        if i != VARIABLES[claves.index(i)]:
-            faltan += i
-    if faltan != []:
+    faltan = [c for c in VARIABLES if c not in df.columns]
+    if faltan:
         raise ValueError(f"faltan las variables {faltan}")
-    elif claves != VARIABLES:
-        raise ValueError("las variables no estan en orden o sobra alguna") 
-    elif df["bateria_pct"] is None:
-        df["bateria_pct"] 
+    df = df[VARIABLES].copy() #me quedo solo con las que quiero
+    for col in OPCIONALES:
+        df[col] = df[col].astype(float).fillna(medias[col])
+    df["zona"] = df["zona"].fillna(ZONA_DESCONOCIDA)
+    return df
     

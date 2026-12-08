@@ -13,3 +13,6 @@ app = FastAPI(
 )
 
 # TODO C4c: registra los dos routers
+app.include_router(health.router_salud)
+app.include_router(predict.router_predict)
+

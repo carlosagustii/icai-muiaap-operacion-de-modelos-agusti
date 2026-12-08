@@ -12,7 +12,11 @@ def obtener_modelo() -> ModeloCargado:
     """Modelo cargado, o 503 si no se puede cargar."""
     # TODO C2: si el modelo no esta disponible (no existe o es incompatible), responde
     #   503 con {"detail": "Modelo no disponible"} sin filtrar detalles internos.
-    raise NotImplementedError("TODO C2: obtener_modelo")
+    try:
+        modelo = cargar_modelo()
+    except (FileNotFoundError, TypeError, ModeloIncompatible):
+        raise HTTPException(status_code=503, detail="Modelo no disponible")
+    return modelo
 
 
 # (HECHO) Tipo para pedir el modelo en una ruta: def ruta(modelo: ModeloDep)
