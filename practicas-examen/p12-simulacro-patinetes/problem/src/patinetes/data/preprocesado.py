@@ -15,7 +15,16 @@ def a_dataframe(datos) -> pd.DataFrame:
     """dict, lista de dicts, DataFrame o modelo Pydantic -> DataFrame (una fila por patinete)."""
     # TODO B1a: acepta un modelo Pydantic, un dict, una lista (de dicts o de modelos
     #   Pydantic) o un DataFrame (devuelve una COPIA). Cualquier otra cosa: TypeError.
-    raise NotImplementedError("TODO B1a: a_dataframe")
+    if isinstance(datos, pd.DataFrame):
+        return datos.copy()
+    if isinstance(datos, BaseModel):
+        datos = datos.model_dump()
+    if isinstance(datos, dict):
+        return pd.DataFrame([datos])
+    if isinstance(datos, list):
+        filas = [d.model_dump() if isinstance(d, BaseModel) else d for d in datos]
+        return pd.DataFrame(filas)
+    raise TypeError(f"Entrada no soportada: {type(datos).__name__}")  # este no he sabido hacerlo, no lo habia visto nunca asi, corrigeme si no es asi
 
 
 def preparar(datos, medias: dict[str, float]) -> pd.DataFrame:
@@ -27,4 +36,16 @@ def preparar(datos, medias: dict[str, float]) -> pd.DataFrame:
     #   - OPCIONALES vacias -> la media de `medias` (la del entrenamiento, no la del lote);
     #   - zona vacia -> ZONA_DESCONOCIDA;
     #   - no modifiques el DataFrame que te pasen.
-    raise NotImplementedError("TODO B1b: preparar")
+    df = a_dataframe(datos)
+    claves = list(df.keys())
+    faltan = []
+    for i in list(df.keys()):
+        if i != VARIABLES[claves.index(i)]:
+            faltan += i
+    if faltan != []:
+        raise ValueError(f"faltan las variables {faltan}")
+    elif claves != VARIABLES:
+        raise ValueError("las variables no estan en orden o sobra alguna") 
+    elif df["bateria_pct"] is None:
+        df["bateria_pct"] 
+    
